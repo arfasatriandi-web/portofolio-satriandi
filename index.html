@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio Spider-Man | Sistem Informasi UNTAN</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans for body legibility & Montserrat for superhero/tech titles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Palet Spider-Man klasik: merah suit, biru suit, navy malam kota
+                        spideyRed: '#E23744',
+                        spideyBlue: '#5B93F0',
+                        spideyDark: '#070B1A',
+                        spideyNavy: '#0F1A3A',
+                        spideyPurple: '#2F4FBF',
+                    },
+                    fontFamily: {
+                        heading: ['Montserrat', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #070B1A;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ===== BACKGROUND TEMA SPIDER-MAN (STATIS, TANPA NEON) ===== */
+        .spidey-bg {
+            background:
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.045) 1.2px, transparent 1.6px) 0 0 / 20px 20px,
+                linear-gradient(135deg, #0A1230 0%, #101C45 45%, #1A1B3F 70%, #3A0F1C 100%);
+        }
+
+        .web-lines path {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.13);
+            stroke-width: 1.2;
+            stroke-linecap: round;
+        }
+
+        /* Laba-laba bergantung pada benang */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        .hanging-spider {
+            transform-origin: top center;
+            animation: sway 6s ease-in-out infinite;
+        }
+
+        /* Kartu */
+        .glass-card {
+            background: rgba(15, 26, 58, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 55, 68, 0.35);
+            box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(91, 147, 240, 0.8);
+            box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+            transform: translateY(-4px);
+        }
+
+        /* ===== EFEK HOVER MENU ===== */
+        .nav-link {
+            position: relative;
+            isolation: isolate;
+            padding-left: 0.6rem;
+            padding-right: 0.6rem;
+            border-radius: 9999px;
+            color: #E5E7EB;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Pil merah-biru yang "menyala" di belakang teks */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            inset: -4px 0;
+            z-index: -1;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #C8102E, #2F4FBF);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Garis jaring di bawah menu */
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -9px;
+            width: 0;
+            height: 2px;
+            background: #ffffff;
+            border-radius: 9999px;
+            transform: translateX(-50%);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-link:hover {
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .nav-link:hover::before {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .nav-link:hover::after {
+            width: 60%;
+        }
+
+        /* Efek foto: hitam putih -> berwarna saat disentuh */
+        .spidey-photo {
+            filter: grayscale(100%) contrast(120%) brightness(90%);
+            transition: filter 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .group:hover .spidey-photo,
+        .group:active .spidey-photo {
+            filter: grayscale(0%) contrast(105%) saturate(140%) brightness(105%);
+            transform: scale(1.06);
+        }
+
+        /* Garis timeline pengalaman */
+        .timeline-line {
+            background: linear-gradient(#E23744, #2F4FBF);
+        }
+
+        /* Animasi transisi tab materi */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .tab-animate {
+            animation: fadeSlideUp 0.35s ease-out forwards;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070B1A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(#C8102E, #2F4FBF);
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5B93F0;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-spideyRed selection:text-white">
+
+    <!-- BACKGROUND SPIDER-MAN: gradasi navy-merah, pola titik komik, jaring laba-laba, laba-laba bergantung -->
+    <div class="fixed inset-0 pointer-events-none z-0 spidey-bg overflow-hidden" aria-hidden="true">
+        <!-- Jaring pojok kiri atas -->
+        <svg class="web-lines absolute top-0 left-0 w-[340px] h-[340px] sm:w-[460px] sm:h-[460px]" viewBox="0 0 470 470">
+            <path d="M0 0L460.0 0.0M0 0L444.3 119.1M0 0L398.4 230.0M0 0L325.3 325.3M0 0L230.0 398.4M0 0L119.1 444.3M0 0L0.0 460.0M77.0 0.0Q61.1 8.0 74.4 19.9Q56.9 23.6 66.7 38.5Q48.9 37.5 54.4 54.4Q37.5 48.9 38.5 66.7Q23.6 56.9 19.9 74.4Q8.0 61.1 0.0 77.0M153.0 0.0Q121.4 16.0 147.8 39.6Q113.1 46.8 132.5 76.5Q97.1 74.5 108.2 108.2Q74.5 97.1 76.5 132.5Q46.8 113.1 39.6 147.8Q16.0 121.4 0.0 153.0M230.0 0.0Q182.4 24.0 222.2 59.5Q170.0 70.4 199.2 115.0Q146.0 112.0 162.6 162.6Q112.0 146.0 115.0 199.2Q70.4 170.0 59.5 222.2Q24.0 182.4 0.0 230.0M306.0 0.0Q242.7 32.0 295.6 79.2Q226.2 93.7 265.0 153.0Q194.2 149.0 216.4 216.4Q149.0 194.2 153.0 265.0Q93.7 226.2 79.2 295.6Q32.0 242.7 0.0 306.0M383.0 0.0Q303.8 40.0 369.9 99.1Q283.1 117.3 331.7 191.5Q243.1 186.5 270.8 270.8Q186.5 243.1 191.5 331.7Q117.3 283.1 99.1 369.9Q40.0 303.8 0.0 383.0M460.0 0.0Q364.9 48.0 444.3 119.1Q340.0 140.8 398.4 230.0Q292.0 224.0 325.3 325.3Q224.0 292.0 230.0 398.4Q140.8 340.0 119.1 444.3Q48.0 364.9 0.0 460.0"/>
+        </svg>
+        <!-- Jaring pojok kanan bawah -->
+        <svg class="web-lines absolute bottom-0 right-0 w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] rotate-180" viewBox="0 0 470 470">
+            <path d="M0 0L460.0 0.0M0 0L444.3 119.1M0 0L398.4 230.0M0 0L325.3 325.3M0 0L230.0 398.4M0 0L119.1 444.3M0 0L0.0 460.0M77.0 0.0Q61.1 8.0 74.4 19.9Q56.9 23.6 66.7 38.5Q48.9 37.5 54.4 54.4Q37.5 48.9 38.5 66.7Q23.6 56.9 19.9 74.4Q8.0 61.1 0.0 77.0M153.0 0.0Q121.4 16.0 147.8 39.6Q113.1 46.8 132.5 76.5Q97.1 74.5 108.2 108.2Q74.5 97.1 76.5 132.5Q46.8 113.1 39.6 147.8Q16.0 121.4 0.0 153.0M230.0 0.0Q182.4 24.0 222.2 59.5Q170.0 70.4 199.2 115.0Q146.0 112.0 162.6 162.6Q112.0 146.0 115.0 199.2Q70.4 170.0 59.5 222.2Q24.0 182.4 0.0 230.0M306.0 0.0Q242.7 32.0 295.6 79.2Q226.2 93.7 265.0 153.0Q194.2 149.0 216.4 216.4Q149.0 194.2 153.0 265.0Q93.7 226.2 79.2 295.6Q32.0 242.7 0.0 306.0M383.0 0.0Q303.8 40.0 369.9 99.1Q283.1 117.3 331.7 191.5Q243.1 186.5 270.8 270.8Q186.5 243.1 191.5 331.7Q117.3 283.1 99.1 369.9Q40.0 303.8 0.0 383.0M460.0 0.0Q364.9 48.0 444.3 119.1Q340.0 140.8 398.4 230.0Q292.0 224.0 325.3 325.3Q224.0 292.0 230.0 398.4Q140.8 340.0 119.1 444.3Q48.0 364.9 0.0 460.0"/>
+        </svg>
+        <!-- Laba-laba bergantung (kanan atas) -->
+        <div class="hanging-spider absolute top-0 right-[7%] hidden md:block">
+            <svg width="70" height="230" viewBox="0 0 70 230">
+                <line x1="35" y1="0" x2="35" y2="170" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+                <g stroke="#0B1020" stroke-width="3" stroke-linecap="round" fill="none">
+                    <path d="M35 190 L14 178 L4 192"/>
+                    <path d="M35 194 L12 192 L6 210"/>
+                    <path d="M35 198 L14 208 L10 224"/>
+                    <path d="M35 200 L24 214 L24 228"/>
+                    <path d="M35 190 L56 178 L66 192"/>
+                    <path d="M35 194 L58 192 L64 210"/>
+                    <path d="M35 198 L56 208 L60 224"/>
+                    <path d="M35 200 L46 214 L46 228"/>
+                </g>
+                <ellipse cx="35" cy="199" rx="10" ry="13" fill="#C8102E"/>
+                <circle cx="35" cy="181" r="7" fill="#0B1020"/>
+                <path d="M35 190 L35 208 M30 195 L40 195 M29 201 L41 201" stroke="#0B1020" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- MAIN PORTAL CONTENT WRAPPER -->
+    <div class="relative z-10 flex flex-col min-h-screen pb-20">
+
+        <!-- HEADER / TASKBAR NAVIGATION -->
+        <header class="fixed top-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl">
+            <nav class="glass-card rounded-full px-6 py-3.5 flex items-center justify-between border border-spideyRed/40 shadow-2xl transition-all duration-300 hover:border-spideyBlue/70">
+
+                <!-- Logo & Brand -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-full bg-spideyRed/20 border-2 border-spideyRed flex items-center justify-center group-hover:scale-110 transition-all duration-300">
+                        <i class="fa-solid fa-spider text-spideyRed text-lg group-hover:text-spideyBlue transition-colors"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-heading font-black text-sm md:text-base text-white tracking-wider group-hover:text-spideyBlue transition-colors">SI<span class="text-spideyRed">.UNTAN</span></span>
+                        <span class="text-[10px] text-slate-400 font-semibold tracking-widest uppercase">Sistem Informasi</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav Links -->
+                <div class="hidden lg:flex items-center gap-1 text-[11px] xl:text-xs font-bold tracking-wider uppercase">
+                    <a href="#tentang" class="nav-link py-1">Tentang Saya</a>
+                    <a href="#biodata" class="nav-link py-1">Biodata</a>
+                    <a href="#pendidikan" class="nav-link py-1">Pendidikan</a>
+                    <a href="#materi" class="nav-link py-1">Materi</a>
+                    <a href="#sosmed" class="nav-link py-1">Sosial Media</a>
+                </div>
+
+                <!-- Contact CTA Button -->
+                <a href="#sosmed" class="px-5 py-2 rounded-full bg-gradient-to-r from-spideyRed to-spideyPurple hover:from-spideyPurple hover:to-spideyRed text-white text-xs font-heading font-extrabold tracking-wider transition-all duration-300 shadow-lg shadow-black/40 hover:scale-105 flex items-center gap-2">
+                    <span>KONTAK</span>
+                    <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                </a>
+            </nav>
+        </header>
+
+        <!-- SECTION 1: HERO COVER -->
+        <section id="hero" class="min-h-screen flex flex-col items-center justify-center pt-28 px-4 text-center relative">
+            <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-spideyRed/15 border border-spideyRed/50 text-spideyRed text-xs font-bold tracking-widest uppercase mb-6 animate-bounce">
+                <i class="fa-solid fa-spider text-spideyBlue"></i> Mahasiswa Sistem Informasi • FMIPA UNTAN
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl md:text-7xl font-heading font-black tracking-tight text-white mb-6 uppercase leading-tight">
+                Muhammad Arfa Satriandi <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-spideyRed via-spideyBlue to-spideyPurple">
+                    BRAND NEW PROGRAM
+                </span>
+            </h1>
+
+            <p class="max-w-2xl text-slate-300 text-sm md:text-base font-medium leading-relaxed mb-10">
+                Selamat datang di portofolio saya! Saya adalah mahasiswa Sistem Informasi Universitas Tanjungpura Pontianak.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="#tentang" class="px-8 py-3.5 rounded-xl bg-spideyRed hover:bg-red-700 text-white text-xs font-heading font-bold tracking-widest uppercase transition-all duration-300 shadow-lg shadow-black/40 hover:scale-105 flex items-center gap-2">
+                    <span>Jelajahi Portofolio</span>
+                    <i class="fa-solid fa-arrow-down"></i>
+                </a>
+                <a href="#sosmed" class="px-8 py-3.5 rounded-xl glass-card border border-spideyBlue/50 text-spideyBlue hover:text-white hover:bg-spideyBlue/20 text-xs font-heading font-bold tracking-widest uppercase transition-all duration-300 shadow-lg hover:scale-105 flex items-center gap-2">
+                    <span>Hubungi Saya</span>
+                    <i class="fa-solid fa-comments"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TENTANG SAYA -->
+        <section id="tentang" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+            <div class="flex items-center gap-3 mb-12">
+                <div class="w-3.5 h-10 bg-spideyRed rounded-full"></div>
+                <h2 class="text-2xl sm:text-4xl font-heading font-black text-white tracking-wide uppercase">TENTANG SAYA</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+                <!-- PHOTO FRAME (GRAYSCALE TO COLOR HOVER) -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative group w-64 h-80 sm:w-72 sm:h-96 rounded-2xl p-2 glass-card border-2 border-spideyRed/50 transition-all duration-500 hover:border-spideyBlue">
+                        <div class="w-full h-full rounded-xl overflow-hidden relative bg-spideyNavy">
+                            <img id="user-avatar"
+                                 src="hebat.jpeg"
+                                 alt="Foto Profil Mahasiswa Sistem Informasi UNTAN"
+                                 class="w-full h-full object-cover object-center spidey-photo rounded-xl">
+
+                            <!-- Frame Border -->
+                            <div class="absolute inset-0 border-2 border-spideyRed/30 group-hover:border-spideyBlue rounded-xl pointer-events-none transition-colors"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="lg:col-span-7 glass-card rounded-2xl p-8 sm:p-10 space-y-5">
+                    <div class="inline-flex items-center gap-2 text-spideyBlue font-heading text-xs font-bold tracking-widest uppercase">
+                        <i class="fa-solid fa-spider"></i> Profile & Mission
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-heading font-extrabold text-white">
+                         <span class="text-spideyRed">Muhammad Arfa Satriandi</span>
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Mahasiswa aktif Program Studi <strong class="text-white">Sistem Informasi angkatan 2026 Synergia</strong> di Fakultas Matematika dan Ilmu Pengetahuan Alam (FMIPA), Universitas Tanjungpura. Berasal dari Sambas, berawal dari sekolah SMAN 1 SAMBAS, yang pada awalnya tidak memiliki skill dasar IT, memiliki hobi otomotif, berolahraga dan gaming
+                    </p>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                         <em>"With great power comes great responsibility"</em>  saya berkomitmen untuk menciptakan solusi digital yang dapat diandalkan dan memberikan manfaat nyata bagi masyarakat serta organisasi.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+                        <div>
+                            <span class="text-xs text-slate-400 font-semibold block">PROGRAM STUDI</span>
+                            <span class="text-xs sm:text-sm font-bold text-white">Sistem Informasi</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 font-semibold block">FAKULTAS / KAMPUS</span>
+                            <span class="text-xs sm:text-sm font-bold text-white">FMIPA UNTAN</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: BIODATA DIRI (EXPANDED PERSONAL INFORMATION) -->
+        <section id="biodata" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+            <div class="flex items-center gap-3 mb-12">
+                <div class="w-3.5 h-10 bg-spideyBlue rounded-full"></div>
+                <div>
+                    <h2 class="text-2xl sm:text-4xl font-heading font-black text-white tracking-wide uppercase">BIODATA DIRI</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 font-medium">Informasi pribadi lengkap, latar belakang akademis, hobi, dan minat</p>
+                </div>
+            </div>
+
+            <!-- Full-width Personal Info Glass Card -->
+            <div class="glass-card rounded-2xl p-8 sm:p-10 space-y-8">
+
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <h3 class="text-lg font-heading font-extrabold text-spideyRed tracking-wider uppercase flex items-center gap-2">
+                        <i class="fa-solid fa-id-card text-spideyRed text-xl"></i> Informasi Personal Detail
+                    </h3>
+                    <span class="text-xs font-bold bg-spideyRed/20 px-4 py-1 rounded-full border border-spideyRed/40 text-spideyRed">
+                        Mahasiswa Aktif
+                    </span>
+                </div>
+
+                <!-- Grid Details (2 Columns) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 text-sm">
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-800/60 pb-3 flex justify-between items-center">
+                            <span class="text-slate-400 font-medium flex items-center gap-2.5">
+                                <i class="fa-solid fa-calendar-day text-spideyBlue"></i> Tempat, Tanggal Lahir
+                            </span>
+                            <span class="text-white font-bold">Sambas, 06 Juni 2008</span>
+                        </div>
+                        <div class="border-b border-slate-800/60 pb-3 flex justify-between items-center">
+                            <span class="text-slate-400 font-medium flex items-center gap-2.5">
+                                <i class="fa-solid fa-graduation-cap text-spideyBlue"></i> Perguruan Tinggi
+                            </span>
+                            <span class="text-white font-bold">Universitas Tanjungpura</span>
+                        </div>
+                        <div class="border-b border-slate-800/60 pb-3 flex justify-between items-center">
+                            <span class="text-slate-400 font-medium flex items-center gap-2.5">
+                                <i class="fa-solid fa-building-columns text-spideyBlue"></i> Fakultas
+                            </span>
+                            <span class="text-white font-bold">MATEMATIKA DAN ILMU PENGETAHUAN ALAM</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-800/60 pb-3 flex justify-between items-center">
+                            <span class="text-slate-400 font-medium flex items-center gap-2.5">
+                                <i class="fa-solid fa-laptop-code text-spideyBlue"></i> Program Studi
+                            </span>
+                            <span class="text-white font-bold">Sistem Informasi</span>
+                        </div>
+                        <div class="border-b border-slate-800/60 pb-3 flex justify-between items-start">
+                            <span class="text-slate-400 font-medium flex items-center gap-2.5 shrink-0">
+                                <i class="fa-solid fa-location-dot text-spideyBlue"></i> Alamat Domisili
+                            </span>
+                            <span class="text-white font-semibold text-right max-w-xs">Jl. Tabrani Ahmad, Pontianak, Kalimantan Barat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hobi & Minat Section -->
+                <div class="pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-5 rounded-xl bg-spideyNavy/80 border border-spideyBlue/30 space-y-3">
+                        <span class="text-xs font-heading font-extrabold text-spideyBlue uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-gamepad text-sm"></i> Hobi & Minat
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-spideyBlue/15 text-spideyBlue border border-spideyBlue/30 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-headset text-[10px]"></i> Gaming
+                            </span>
+                            <span class="bg-spideyBlue/15 text-spideyBlue border border-spideyBlue/30 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-wrench text-[10px]"></i> Otomotif
+                            </span>
+                            <span class="bg-spideyBlue/15 text-spideyBlue border border-spideyBlue/30 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-person-running text-[10px]"></i> Olahraga
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-spideyNavy/80 border border-spideyRed/30 space-y-3">
+                        <span class="text-xs font-heading font-extrabold text-spideyRed uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-sm"></i> Minat & Eksplorasi Akademis
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-spideyRed/15 text-spideyRed border border-spideyRed/30 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-chart-column text-[10px]"></i> Business Analyst
+                            </span>
+                            <span class="bg-spideyRed/15 text-spideyRed border border-spideyRed/30 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-[10px]"></i> Cyber Security
+                            </span>
+                            <span class="bg-spideyRed/15 text-spideyRed border border-spideyRed/30 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-globe text-[10px]"></i> Web Engineering
+                            </span>
+                            <span class="bg-spideyRed/15 text-spideyRed border border-spideyRed/30 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-robot text-[10px]"></i> AI & Data Science
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motto Quote Banner -->
+                <div class="p-5 rounded-xl bg-gradient-to-r from-spideyRed/10 via-spideyPurple/10 to-spideyBlue/10 border border-spideyRed/30 text-center relative overflow-hidden">
+                    <p class="text-xs sm:text-sm text-slate-200 italic font-medium">
+                        <i class="fa-solid fa-quote-left text-spideyRed text-base mr-2"></i>
+                        Maka, Sesungguhnya bersama kesulitan ada kemudahan.
+                        <i class="fa-solid fa-quote-right text-spideyBlue text-base ml-2"></i>
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: RIWAYAT PENDIDIKAN (SD, SMP, SMA, S1 WITH PHOTO SLOTS) -->
+        <section id="pendidikan" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+            <div class="flex items-center gap-3 mb-12">
+                <div class="w-3.5 h-10 bg-spideyRed rounded-full"></div>
+                <div>
+                    <h2 class="text-2xl sm:text-4xl font-heading font-black text-white tracking-wide uppercase">RIWAYAT PENDIDIKAN</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 font-medium">Jejak langkah pendidikan dari Sekolah Dasar hingga Perguruan Tinggi</p>
+                </div>
+            </div>
+
+            <!-- EDUCATION CARDS GRID WITH PHOTOS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                <!-- 1. S1 UNTAN -->
+                <div class="glass-card rounded-2xl overflow-hidden border-l-4 border-l-spideyRed group">
+                    <div class="h-48 w-full overflow-hidden relative bg-spideyNavy">
+                        <img src="synergiahebat.jpeg"
+                             alt="Gedung UNTAN"
+                             class="w-full h-full object-cover spidey-photo">
+                        <div class="absolute top-3 right-3 bg-spideyRed text-white text-[10px] font-heading font-bold px-3 py-1 rounded-full shadow-lg">
+                            2026 - SEKARANG
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="text-xs text-spideyBlue font-bold tracking-wider uppercase block">PERGURUAN TINGGI</span>
+                        <h3 class="text-lg font-heading font-extrabold text-white">S1 Sistem Informasi</h3>
+                        <p class="text-xs font-semibold text-slate-300">Universitas Tanjungpura (UNTAN) - FMIPA</p>
+                        <p class="text-xs text-slate-400 leading-relaxed pt-2">
+                            Fokus pada pemrograman web, analisis dan perancangan sistem informasi, manajemen basis data, serta tata kelola teknologi informasi.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 2. SMA -->
+                <div class="glass-card rounded-2xl overflow-hidden border-l-4 border-l-spideyBlue group">
+                    <div class="h-48 w-full overflow-hidden relative bg-spideyNavy">
+                        <img src="ourgeng.jpg"
+                             alt="Gedung SMA"
+                             class="w-full h-full object-cover spidey-photo">
+                        <div class="absolute top-3 right-3 bg-spideyBlue text-black text-[10px] font-heading font-bold px-3 py-1 rounded-full shadow-lg">
+                            SEKOLAH MENENGAH ATAS
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="text-xs text-spideyRed font-bold tracking-wider uppercase block">PENDIDIKAN MENENGAH ATAS</span>
+                        <h3 class="text-lg font-heading font-extrabold text-white">SMA Negeri 1 Sambas</h3>
+                        <p class="text-xs font-semibold text-slate-300">Jurusan IPA / MIPA</p>
+                        <p class="text-xs text-slate-400 leading-relaxed pt-2">
+                            Aktif dalam pelajaran sains terapan, logika matematika, serta pengembangan awal pemikiran analitis.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3. SMP -->
+                <div class="glass-card rounded-2xl overflow-hidden border-l-4 border-l-spideyPurple group">
+                    <div class="h-48 w-full overflow-hidden relative bg-spideyNavy">
+                        <img src="smp.jpeg"
+                             alt="Gedung SMP"
+                             class="w-full h-full object-cover spidey-photo">
+                        <div class="absolute top-3 right-3 bg-spideyPurple text-white text-[10px] font-heading font-bold px-3 py-1 rounded-full shadow-lg">
+                            SEKOLAH MENENGAH PERTAMA
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="text-xs text-spideyBlue font-bold tracking-wider uppercase block">PENDIDIKAN MENENGAH PERTAMA</span>
+                        <h3 class="text-lg font-heading font-extrabold text-white">SMP Negeri 1 Sambas</h3>
+                        <p class="text-xs font-semibold text-slate-300">Pendidikan Menengah Pertama</p>
+                        <p class="text-xs text-slate-400 leading-relaxed pt-2">
+                            Mengembangkan fondasi akademik, kerja sama tim, serta dasar ilmu pengetahuan umum.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4. SD -->
+                <div class="glass-card rounded-2xl overflow-hidden border-l-4 border-l-emerald-500 group">
+                    <div class="h-48 w-full overflow-hidden relative bg-spideyNavy">
+                        <img src="sd.jpeg"
+                             alt="Gedung SD"
+                             class="w-full h-full object-cover spidey-photo">
+                        <div class="absolute top-3 right-3 bg-emerald-500 text-black text-[10px] font-heading font-bold px-3 py-1 rounded-full shadow-lg">
+                            SEKOLAH DASAR
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="text-xs text-emerald-400 font-bold tracking-wider uppercase block">PENDIDIKAN DASAR</span>
+                        <h3 class="text-lg font-heading font-extrabold text-white">SD Negeri 1 Mentawa Sambas</h3>
+                        <p class="text-xs font-semibold text-slate-300">Pendidikan Sekolah Dasar</p>
+                        <p class="text-xs text-slate-400 leading-relaxed pt-2">
+                            Awal perjalanan dalam membangun literasi, karakter, dan minat membaca.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        
+
+        <!-- SECTION 6: MATERI (TAB PILIHAN HARI 1 & HARI 2) -->
+        <section id="materi" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-12">
+                <div class="flex items-center gap-3">
+                    <div class="w-3.5 h-10 bg-spideyRed rounded-full"></div>
+                    <div>
+                        <h2 class="text-2xl sm:text-4xl font-heading font-black text-white tracking-wide uppercase">MATERI</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 font-medium">Pilih hari untuk melihat materi pembelajaran</p>
+                    </div>
+                </div>
+
+                <!-- TOMBOL PILIH HARI 1 / HARI 2 -->
+                <div class="inline-flex p-1.5 rounded-2xl bg-spideyNavy/90 border border-spideyRed/40 shadow-lg self-start sm:self-auto">
+                    <button id="btn-hari-1" onclick="pilihHari(1)"
+                            class="px-5 py-2.5 rounded-xl font-heading font-extrabold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 bg-gradient-to-r from-spideyRed to-spideyPurple text-white shadow-md">
+                        <i class="fa-solid fa-calendar-day"></i>
+                        <span>PARTISI I</span>
+                    </button>
+                    <button id="btn-hari-2" onclick="pilihHari(2)"
+                            class="px-5 py-2.5 rounded-xl font-heading font-extrabold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>PARTISI II</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KONTEN HARI PERTAMA -->
+            <div id="konten-hari-1" class="tab-animate space-y-6">
+                <div class="flex items-center justify-between px-5 py-3.5 rounded-xl bg-gradient-to-r from-spideyRed to-spideyPurple shadow-lg shadow-black/40">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-calendar-day text-white text-lg"></i>
+                        <span class="font-heading font-extrabold text-white tracking-widest text-sm uppercase">Materi PARTISI I</span>
+                    </div>
+                    <span class="text-[11px] font-bold bg-black/30 text-white px-3 py-1 rounded-full"></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Materi 1 -->
+                    <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-3 border-l-4 border-l-spideyRed">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[15px] font-heading font-bold bg-spideyRed text-white px-3 py-1 rounded-full">Materi 1 — Tentang HMSI</span>
+                            
+                        </div>
+                        <h3 class="text-lg font-heading font-extrabold text-white">Nabil Nur Fauzan & Syukri Mar'am S.Kom</h3>
+                        <p class="text-s text-slate-300 leading-relaxed">
+                            HMSI memiliki peran sebagai sarana yang komunikatif dan akomodatif dalam menghubungkan berbagai kebutuhan mahasiswa, baik dalam bidang akademik maupun non-akademik. Melalui organisasi ini, mahasiswa dapat memperoleh berbagai informasi dan kesempatan untuk mengembangkan kemampuan, salah satunya melalui penyampaian informasi mengenai kegiatan perlombaan, seminar, serta kegiatan mahasiswa lainnya
+                        </p>
+                        <ul class="text-s text-slate-300 space-y-1.5 pt-1">
+                            <h3 class="text-lg font-heading font-extrabold text-white">Visi dan Misi HMSI</h3>
+                            <li class="flex items-center gap-2"></i> Mewujudkan mahasiswa Sistem Informasi MIPA yang inovatif dan adaptif.</li>
+                            <li class="flex items-center gap-5"></i> Visi tersebut menjadi landasan bagi HMSI dalam mendorong mahasiswa agar mampu mengembangkan kreativitas, menghasilkan ide-ide baru, serta menyesuaikan diri terhadap perkembangan teknologi dan lingkungan perkuliahan.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Materi 2 -->
+                    <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-3 border-l-4 border-l-spideyBlue">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[15px] font-heading font-bold bg-spideyBlue text-black px-3 py-1 rounded-full">Materi 2 —  Mengenal Sistem Informasi</span>
+                           
+                        </div>
+                        <h3 class="text-lg font-heading font-extrabold text-white">Devi Gusmita, S.Kom., M.Kom.</h3>
+                        <p class="text-s text-slate-300 leading-relaxed">
+                            Sistem Informasi merupakan bidang ilmu yang menggabungkan tiga komponen utama, yaitu teknologi, manajemen, dan bisnis. Ketiga komponen tersebut saling berkaitan dalam mendukung pengelolaan informasi dan membantu suatu organisasi atau perusahaan menjalankan proses bisnisnya dengan lebih efektif.
+
+                            Dalam perkuliahan maupun lingkungan profesional, mahasiswa Sistem Informasi tidak hanya dituntut untuk memahami teknologi, tetapi juga perlu memiliki kemampuan berkomunikasi dan memahami kebutuhan dalam suatu organisasi.
+
+                            Selain memahami bidang keilmuan, etika dalam berkomunikasi juga menjadi hal penting yang perlu diterapkan di lingkungan perkuliahan. Mahasiswa harus memperhatikan sopan santun ketika menyampaikan pendapat, bertanya, maupun menghubungi dosen dan pihak lainnya.
+                        </p>
+                        <ul class="text-xs text-slate-300 space-y-1.5 pt-1">
+                            <h3 class="text-lg font-heading font-extrabold text-white">Hal yang perlu diperhatikan dalam berkomunikasi di lingkungan perkuliahan:</h3>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Menjaga Kesopanan: Menggunakan bahasa yang baik dan sopan ketika menyampaikan pesan atau gagasan.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Memperhatikan Waktu: Menghubungi dosen atau pihak terkait pada waktu yang sesuai dengan jam kerja.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Menyampaikan Tujuan dengan Jelas: Menggunakan kalimat yang terstruktur agar maksud komunikasi mudah dipahami.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Menghargai Lawan Bicara: Mendengarkan dan menghargai pendapat orang lain ketika berkomunikasi.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN HARI KEDUA (TERSEMBUNYI SECARA DEFAULT) -->
+            <div id="konten-hari-2" class="hidden tab-animate space-y-6">
+                <div class="flex items-center justify-between px-5 py-3.5 rounded-xl bg-gradient-to-r from-spideyPurple to-spideyBlue shadow-lg shadow-black/40">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-calendar-check text-white text-lg"></i>
+                        <span class="font-heading font-extrabold text-white tracking-widest text-sm uppercase">Materi PARTISI II</span>
+                    </div>
+                    <span class="text-[11px] font-bold bg-black/30 text-white px-3 py-1 rounded-full"></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Materi 3 -->
+                    <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-3 border-l-4 border-l-spideyRed">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[15px] font-heading font-bold bg-spideyRed text-white px-3 py-1 rounded-full">Materi 1 — Public Speaking</span>
+                            
+                        </div>
+                        <h3 class="text-lg font-heading font-extrabold text-white">Irwansyah, S.Sos., CPSP</h3>
+                        <p class="text-s text-slate-300 leading-relaxed">
+                            Public Speaking merupakan kemampuan berbicara di depan khalayak umum dengan tujuan menyampaikan informasi, memberikan pemahaman, serta memengaruhi pendengar melalui pesan yang disampaikan.
+
+Kemampuan public speaking sangat penting untuk dimiliki oleh mahasiswa, terutama dalam kegiatan presentasi, diskusi, organisasi, maupun kegiatan akademik lainnya. Seorang pembicara tidak hanya perlu memahami materi yang disampaikan, tetapi juga harus mampu membangun komunikasi yang baik dengan audiens.
+                        </p>
+                        <ul class="text-s text-slate-300 space-y-1.5 pt-1">
+                            <h3 class="text-lg font-heading font-extrabold text-white"> Beberapa aspek penting yang perlu diperhatikan dalam melakukan public speaking</h3>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyRed"></i> Penampilan: Menjaga penampilan agar terlihat rapi dan memberikan kesan yang baik kepada pendengar.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyRed"></i> Tata Bahasa: Menggunakan bahasa yang jelas, terstruktur, dan mudah dipahami agar pesan dapat tersampaikan dengan baik.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyRed"></i> Kontak Mata: Menjaga kontak mata dengan pendengar untuk membangun interaksi dan menunjukkan rasa percaya diri.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyRed"></i> Gesture atau Gerakan Tubuh: Menggunakan gerakan tubuh yang sesuai untuk membantu memperjelas penyampaian materi.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyRed"></i> Kepercayaan Diri: Berbicara dengan tenang dan tidak terburu-buru agar pendengar merasa nyaman dalam menerima informasi.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Materi 4 -->
+                    <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-3 border-l-4 border-l-spideyBlue">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[15px] font-heading font-bold bg-spideyBlue text-black px-3 py-1 rounded-full">Materi 2 —  Psikologi dan Pengenalan Diri</span>
+                            
+                        </div>
+                        <h3 class="text-lg font-heading font-extrabold text-white">Fitri Fazrika Sari, M.Psi., Psikolog</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Menjaga kesehatan psikologis merupakan hal yang penting bagi setiap mahasiswa, terutama ketika memasuki masa transisi dari jenjang pendidikan SMA menuju dunia perkuliahan. Perubahan lingkungan, metode pembelajaran, tanggung jawab, serta tuntutan akademik dapat menjadi tantangan tersendiri bagi mahasiswa baru.
+
+Berbeda dengan masa sekolah, kehidupan perkuliahan menuntut mahasiswa untuk lebih mandiri dalam mengatur waktu, menyelesaikan tugas, membangun hubungan sosial, serta bertanggung jawab terhadap proses pembelajarannya. Berbagai perubahan tersebut dapat menimbulkan tekanan atau stres apabila tidak dihadapi dengan baik.
+
+Oleh karena itu, mahasiswa perlu mengenali kondisi psikologis dan memahami dirinya sendiri. Salah satu cara yang dapat dilakukan adalah melalui refleksi diri dengan menuliskan berbagai pengalaman, perjalanan hidup, serta hal-hal yang berkaitan dengan perkembangan pribadi melalui Kompas Jiwa.
+                        </p>
+                        <ul class="text-s text-slate-300 space-y-1.5 pt-1">
+                            <h3 class="text-lg font-heading font-extrabold text-white">Kompas Jiwa terdiri dari lima poin utama:</h3>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Titik Balik</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Modal Awal</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Celah Pertumbuhan</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Potensi Diri</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-spideyBlue"></i> Arah Hidup</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: SOCIAL MEDIA & KONTAK (TANPA WHATSAPP) -->
+        <section id="sosmed" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+            <div class="flex items-center gap-3 mb-12">
+                 <div class="w-3.5 h-10 bg-spideyRed rounded-full"></div>
+                 <div>
+                     <h2 class="text-2xl sm:text-4xl font-heading font-black text-white tracking-wide uppercase">SOSIAL MEDIA & KONTAK</h2>
+                     <p class="text-xs sm:text-sm text-slate-400 font-medium">Klik logo di bawah ini untuk terhubung langsung secara instan</p>
+                </div>
+             </div>
+
+            <!-- SOCIAL MEDIA CARDS WRAPPER (2x2 GRID SIMETRIS) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- Instagram -->
+                <a href="https://instagram.com/arfastrndii_" target="_blank" rel="noopener noreferrer"
+                   class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group hover:border-pink-500 transition-all duration-300">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 flex items-center justify-center text-3xl text-white mb-4 group-hover:scale-110 shadow-lg transition-all">
+                        <i class="fa-brands fa-instagram"></i>
+                    </div>
+                    <span class="text-sm font-heading font-bold text-white group-hover:text-pink-400 transition-colors">INSTAGRAM</span>
+                    <span class="text-[11px] text-slate-400 font-medium mt-1">@arfastrndii_</span>
+                </a>
+
+                <!-- TikTok -->
+                <a href="https://tiktok.com/@mhd_arfaaa" target="_blank" rel="noopener noreferrer"
+                   class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group hover:border-spideyRed transition-all duration-300">
+                    <div class="w-16 h-16 rounded-2xl bg-black border border-slate-700 flex items-center justify-center text-3xl text-white mb-4 group-hover:scale-110 shadow-lg transition-all">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </div>
+                    <span class="text-sm font-heading font-bold text-white group-hover:text-spideyRed transition-colors">TIKTOK</span>
+                    <span class="text-[11px] text-slate-400 font-medium mt-1">@mhd_arfaaa</span>
+                </a>
+
+                <!-- GitHub -->
+                <a href="https://github.com/arfasatriandi-web" target="_blank" rel="noopener noreferrer"
+                   class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group hover:border-spideyBlue transition-all duration-300">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-600 flex items-center justify-center text-3xl text-white mb-4 group-hover:scale-110 shadow-lg transition-all">
+                        <i class="fa-brands fa-github"></i>
+                    </div>
+                    <span class="text-sm font-heading font-bold text-white group-hover:text-spideyBlue transition-colors">GITHUB</span>
+                    <span class="text-[11px] text-slate-400 font-medium mt-1">Repository</span>
+                </a>
+
+                <!-- Email -->
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=arfasatriandi@gmail.com"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group hover:border-spideyRed transition-all duration-300">
+                    <div class="w-16 h-16 rounded-2xl bg-spideyRed flex items-center justify-center text-3xl text-white mb-4 group-hover:scale-110 shadow-lg transition-all">
+                         <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <span class="text-sm font-heading font-bold text-white group-hover:text-spideyRed transition-colors">EMAIL</span>
+                    <span class="text-[11px] text-slate-400 font-medium mt-1">arfasatriandi@gmail.com</span>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="mt-auto py-8 text-center text-xs text-slate-500 border-t border-slate-900 font-medium">
+            <p>© <span id="year"></span> Sistem Informasi FMIPA UNTAN — Muhammad Arfa Satriandi Portfolio</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Fungsi untuk berpindah antara Materi Hari 1 dan Hari 2
+        function pilihHari(hari) {
+            const btn1 = document.getElementById('btn-hari-1');
+            const btn2 = document.getElementById('btn-hari-2');
+            const konten1 = document.getElementById('konten-hari-1');
+            const konten2 = document.getElementById('konten-hari-2');
+
+            const activeClasses = ['bg-gradient-to-r', 'from-spideyRed', 'to-spideyPurple', 'text-white', 'shadow-md'];
+            const inactiveClasses = ['text-slate-400', 'hover:text-white'];
+
+            if (hari === 1) {
+                konten1.classList.remove('hidden');
+                konten2.classList.add('hidden');
+
+                btn1.classList.add(...activeClasses);
+                btn1.classList.remove(...inactiveClasses);
+
+                btn2.classList.remove(...activeClasses);
+                btn2.classList.add(...inactiveClasses);
+            } else {
+                konten2.classList.remove('hidden');
+                konten1.classList.add('hidden');
+
+                btn2.classList.add(...activeClasses);
+                btn2.classList.remove(...inactiveClasses);
+
+                btn1.classList.remove(...activeClasses);
+                btn1.classList.add(...inactiveClasses);
+            }
+        }
+    </script>
+</body>
+</html>
